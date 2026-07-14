@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>國風雅韻·成語轉珠</title>
+    <!-- 引入 html2canvas 負責畫面截圖匯出 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap');
+
+        :root {
+            --bg-color: #FAF4EB;       /* 宣紙暖白 */
+            --ink-color: #2C2520;      /* 水墨深褐 */
+            --gold-color: #D4AF37;     /* 描金黃 */
+            --vermilion: #A8332A;      /* 朱砂紅 */
+            --jade-green: #3D7B66;     /* 翡翠綠 */
+            --amber-yellow: #E5A93C;   /* 蜜蠟黃 */
+            --lapis-blue: #2A52BE;     /* 青金藍 */
+            --amethyst-purple: #7B528C;/* 紫水晶 */
+            --board-border: #4E1A17;   /* 深紅木 */
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(229, 169, 60, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(168, 51, 42, 0.05) 0%, transparent 45%);
+            font-family: 'Noto Serif TC', serif;
+            color: var(--ink-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bg-decor {
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+        .decor-cloud-1 { top: 2%; left: 2%; width: 90px; }
+        .decor-cloud-2 { bottom: 5%; right: 2%; width: 110px; }
+
+        header {
+            width: 100%;
+            max-width: 500px; 
+            padding: 8px 10px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .plaque {
+            background-color: var(--vermilion);
+            border: 3px double var(--gold-color);
+            padding: 4px 16px;
+            border-radius: 6px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            margin-bottom: 6px;
+            position: relative;
+        }
+        .plaque::before, .plaque::after {
+            content: "◆";
+            color: var(--gold-color);
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 8px;
+        }
+        .plaque::before { left: 6px; }
+        .plaque::after { right: 6px; }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #FFF;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .rules-text {
+            font-size: 11px;
+            color: var(--vermilion);
+            background: rgba(255, 255, 255, 0.7);
+            padding: 3px 8px;
+            border-radius: 10px;
+            border: 1px dashed var(--vermilion);
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            width: 95%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 2px solid var(--gold-color);
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.05);
+            margin-bottom: 6px;
+        }
+
+        .stats-item { display: flex; align-items: center; gap: 4px; }
+        .stats-label { color: var(--vermilion); }
+
+        .global-timer-wrapper {
+            width: 95%;
+            max-width: 400px;
+            background: #E8DFD0;
+            border: 2px solid var(--ink-color);
+            border-radius: 8px;
+            padding: 2px;
+            margin-bottom: 8px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .global-timer-bar {
+            height: 12px;
+            width: 100%;
+            background: linear-gradient(90deg, #A8332A, #E5A93C);
+            border-radius: 6px;
+            transition: width 1s linear;
+        }
+
+        .timer-container {
+            width: 95%;
+            max-width: 400px;
+            height: 8px;
+            background: #E8DFD0;
+            border: 1px solid var(--ink-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #3D7B66, #6BAA8E);
+            border-radius: 4px;
+            transform-origin: left;
+            transition: width 0.1s linear;
+        }
+
+        #game-board-wrapper {
+            position: relative;
+            background: var(--board-border);
+            padding: 6px;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            border: 3px solid var(--gold-color);
+            touch-action: none;
+            max-width: 98vw;
+        }
+
+        .corner-deco {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--gold-color);
+            z-index: 5;
+        }
+        .top-left { top: 2px; left: 2px; border-right: none; border-bottom: none; }
+        .top-right { top: 2px; right: 2px; border-left: none; border-bottom: none; }
+        .bottom-left { bottom: 2px; left: 2px; border-right: none; border-top: none; }
+        .bottom-right { bottom: 2px; right: 2px; border-left: none; border-top: none; }
+
+        #game-board {
+            position: relative;
+            background: #25120B; 
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .grid-line {
+            position: absolute;
+            box-sizing: border-box;
+            border: 1px solid rgba(212, 175, 55, 0.08);
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px; 
+            font-weight: 900;
+            color: #FAF4EB;
+            font-family: 'Noto Serif TC', serif;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+            cursor: grab;
+            transition: transform 0.2s, top 0.2s, left 0.2s, opacity 0.2s;
+            border: 2px double var(--gold-color);
+            box-shadow: 
+                inset 0 2px 4px rgba(255,255,255,0.4),
+                inset 0 -2px 4px rgba(0,0,0,0.4),
+                1px 2px 3px rgba(0,0,0,0.5);
+        }
+
+        .orb::after {
+            content: "";
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            border: 1px dashed rgba(255,255,255,0.25);
+            pointer-events: none;
+        }
+
+        .orb.dragging {
+            z-index: 100;
+            transition: none;
+            transform: scale(1.3); 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.5);
+            opacity: 0.95;
+            cursor: grabbing;
+        }
+
+        .orb.matched {
+            transform: scale(0) rotate(180deg);
+            opacity: 0;
+            filter: brightness(2);
+        }
+
+        @keyframes flash-transform {
+            0% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(2) drop-shadow(0 0 10px var(--gold-color)); transform: scale(1.1); }
+            100% { filter: brightness(1); transform: scale(1); }
+        }
+        .transform-flash {
+            animation: flash-transform 0.6s ease-out;
+        }
+
+        /* 彈窗樣式共用 */
+        #modal-overlay, .gameover-overlay, #image-preview-overlay, #idiom-info-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        #modal-overlay.active, .gameover-overlay.active, #image-preview-overlay.active, #idiom-info-overlay.active { 
+            opacity: 1; pointer-events: all; 
+        }
+
+        .scroll-container {
+            width: 90%;
+            max-width: 340px;
+            position: relative;
+            transform: scale(0.85);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+        }
+
+        .active .scroll-container { transform: scale(1); }
+
+        .scroll-shaft {
+            position: absolute;
+            top: -8px;
+            bottom: -8px;
+            width: 14px;
+            background: linear-gradient(90deg, #5C2E16, #8B4513, #5C2E16);
+            border-radius: 4px;
+            border: 1px solid var(--gold-color);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+        }
+        .shaft-left { left: -7px; }
+        .shaft-right { right: -7px; }
+
+        .scroll-body {
+            background-color: #FAF4EB;
+            background-image: radial-gradient(rgba(139,69,19,0.03) 1px, transparent 0);
+            background-size: 8px 8px;
+            border: 5px double var(--vermilion);
+            border-left: 10px solid var(--vermilion);
+            border-right: 10px solid var(--vermilion);
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        .modal-img-container {
+            width: 100%;
+            height: 140px;
+            border: 2px solid var(--gold-color);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+            position: relative;
+            background: #E8DFD0;
+        }
+
+        .modal-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-title {
+            font-size: 26px;
+            color: var(--vermilion);
+            font-weight: 900;
+            margin: 4px 0 8px 0;
+            letter-spacing: 4px;
+            border-bottom: 2px dashed rgba(168, 51, 42, 0.2);
+            padding-bottom: 6px;
+            text-shadow: 1px 1px 0px rgba(212,175,55,0.3);
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: var(--ink-color);
+            line-height: 1.5;
+            margin-bottom: 12px;
+            text-align: left;
+            background: #F3EAE0;
+            padding: 10px;
+            border-left: 4px solid var(--vermilion);
+            border-radius: 4px;
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .gameover-stats {
+            background: #F3EAE0;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--vermilion);
+            text-align: left;
+            margin-bottom: 15px;
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.05);
+        }
+        .gameover-stats p {
+            margin: 8px 0;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-seal {
+            background: var(--vermilion);
+            color: #FFF;
+            border: 2px solid var(--gold-color);
+            padding: 6px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #5C1A14, 0 4px 8px rgba(0,0,0,0.3);
+            font-family: 'Noto Serif TC', serif;
+            letter-spacing: 1px;
+            transition: transform 0.1s, box-shadow 0.1s;
+            flex: 1;
+            white-space: nowrap;
+        }
+        
+        .btn-seal.secondary {
+            background: #E5A93C;
+            box-shadow: 0 3px 0 #8B6520, 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .btn-seal:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+        .btn-seal:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        /* 預覽與下載按鈕 */
+        .preview-content { width: 90%; max-width: 320px; text-align: center; }
+        .btn-download { background: var(--gold-color); color: white; padding: 12px 24px; border-radius: 30px; border: none; font-weight: bold; cursor: pointer; margin-top: 15px; width: 100%; font-family: 'Noto Serif TC', serif;}
+
+        /* 成語百科浮動按鈕與彈窗 */
+        .btn-fab {
+            position: fixed; bottom: 20px; left: 20px;
+            background: var(--bg-color); color: var(--ink-color);
+            border: 2px solid var(--gold-color); border-radius: 50%;
+            width: 50px; height: 50px; font-size: 24px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; z-index: 1000;
+            transition: transform 0.2s, background 0.2s;
+            padding: 0;
+        }
+        .btn-fab:active { transform: scale(0.9); }
+        .btn-fab:hover { background: #f0e6d2; }
+        
+        #idiom-info-overlay { z-index: 2500; }
+        .info-content {
+            background: var(--bg-color); width: 90%; max-width: 450px;
+            padding: 25px; border-radius: 12px; border: 2px solid var(--gold-color);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            color: var(--ink-color); font-family: 'Noto Serif TC', serif;
+            position: relative;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 背景祥雲 -->
+    <svg class="bg-decor decor-cloud-1" viewBox="0 0 100 60" fill="currentColor" color="var(--vermilion)">
+        <path d="M20,40 C10,40 5,30 15,20 C10,10 30,5 45,15 C55,5 75,10 75,25 C85,20 95,30 85,40 C95,50 75,55 65,45 C55,55 35,55 25,45 C15,55 10,48 20,40 Z" />
+    </svg>
+    <svg class="bg-decor decor-cloud-2" viewBox="0 0 100 60" fill="currentColor" color="var(--gold-color)">
+        <path d="M20,40 C10,40 5,30 15,20 C10,10 30,5 45,15 C55,5 75,10 75,25 C85,20 95,30 85,40 C95,50 75,55 65,45 C55,55 35,55 25,45 C15,55 10,48 20,40 Z" />
+    </svg>
+
+    <!-- 百科懸浮按鈕 -->
+    <button class="btn-fab" onclick="openIdiomInfo()" title="成語百科">📖</button>
+
+    <header>
+        <div class="plaque"><h1>國風雅韻·成語轉珠</h1></div>
+        <div class="rules-text">📜 規則：將同顏色的「任意四顆珠子」連在一起即可過關！</div>
+        
+        <div class="stats-panel">
+            <div class="stats-item">
+                <span class="stats-label">⌛ 關卡時限:</span>
+                <span id="global-timer-display" style="color:var(--vermilion); font-size:15px;">90</span>秒
+            </div>
+            <div class="stats-item">
+                <span class="stats-label">連擊:</span>
+                <span id="combo-display" style="color:var(--vermilion); font-size:15px;">0</span>
+            </div>
+            <div class="stats-item">
+                <span class="stats-label">得分:</span>
+                <span id="score-display">0</span>
+            </div>
+        </div>
+
+        <div class="global-timer-wrapper">
+            <div id="global-timer-bar" class="global-timer-bar"></div>
+        </div>
+
+        <div class="timer-container"><div id="timer-bar" class="timer-bar"></div></div>
+    </header>
+
+    <div id="game-board-wrapper">
+        <div class="corner-deco top-left"></div>
+        <div class="corner-deco top-right"></div>
+        <div class="corner-deco bottom-left"></div>
+        <div class="corner-deco bottom-right"></div>
+        <div id="game-board"></div>
+    </div>
+
+    <!-- 畫卷成語展示彈窗 -->
+    <div id="modal-overlay">
+        <div class="scroll-container">
+            <div class="scroll-shaft shaft-left"></div>
+            <div class="scroll-shaft shaft-right"></div>
+            <div class="scroll-body">
+                <div class="modal-img-container">
+                    <img id="modal-img" src="" alt="成語圖片">
+                </div>
+                <h2 id="modal-title" class="modal-title">成語名稱</h2>
+                <div id="modal-desc" class="modal-desc">說明</div>
+                <button class="btn-seal" onclick="closeModal()">善哉 繼續</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 時間結束結算彈窗 -->
+    <div id="gameover-overlay" class="gameover-overlay">
+        <div class="scroll-container" id="capture-target">
+            <div class="scroll-shaft shaft-left"></div>
+            <div class="scroll-shaft shaft-right"></div>
+            <div class="scroll-body">
+                <h2 class="modal-title">⏳ 終了結算 ⏳</h2>
+                <div class="gameover-stats">
+                    <p>🏆 最終得分：<span id="final-score" style="color:var(--vermilion);">0</span> 分</p>
+                    <p>🌀 最高連擊：<span id="final-combo" style="color:var(--vermilion);">0</span> 連</p>
+                    <p>📚 收集成語：<span id="final-idioms" style="color:var(--vermilion);">0</span> 個</p>
+                </div>
+                
+                <!-- 匯出時才顯示的水印 -->
+                <div id="export-watermark" style="display:none; color:var(--vermilion); font-weight:bold; font-size:13px; margin-top:8px; margin-bottom:8px;">
+                    🌸 國風雅韻·成語轉珠 戰績 🌸
+                </div>
+
+                <div class="action-buttons" id="gameover-buttons">
+                    <button class="btn-seal secondary" id="btn-export" onclick="exportResult()">匯出畫卷</button>
+                    <button class="btn-seal" onclick="restartGame()">重整乾坤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 匯出預覽彈窗 (針對手機版儲存) -->
+    <div id="image-preview-overlay">
+        <div class="preview-content">
+             <p style="color:#FFF; font-weight:bold; margin-bottom:10px; font-size:18px; text-shadow:1px 1px 3px black;">✨ 畫卷已生成 ✨</p>
+             <img id="export-preview-img" style="width:100%; border: 3px solid white; border-radius:8px; box-shadow: 0 8px 20px rgba(0,0,0,0.5);" src="" alt="戰績">
+             <button class="btn-download" onclick="downloadImageDirectly()">點擊按鈕下載 / 或長按圖片保存</button>
+             <button class="btn-seal" style="margin-top:15px; width:100%;" onclick="closeImagePreview()">關閉預覽</button>
+        </div>
+    </div>
+
+    <!-- 成語百科彈窗 -->
+    <div id="idiom-info-overlay">
+        <div class="info-content">
+            <h2 style="color: var(--vermilion); margin-top: 0; border-bottom: 2px solid var(--gold-color); padding-bottom: 10px; text-align: center;">📜 成語定義與分類</h2>
+            <div style="text-align: left; max-height: 55vh; overflow-y: auto; padding-right: 10px; line-height: 1.6; margin-bottom: 10px;">
+                <h3 style="color: var(--vermilion); font-size: 1.1em; border-left: 4px solid var(--gold-color); padding-left: 8px;">一、什麼是成語？</h3>
+                <p style="margin-bottom: 15px; text-align: justify;">成語是漢語中經過長期使用、錘鍊而形成的固定短語。絕大多數為四個字，結構嚴謹，語意精鍊。它們往往背後蘊含著豐富的歷史故事或深刻的哲理，是中華文化與智慧的縮影。</p>
+
+                <h3 style="color: var(--vermilion); font-size: 1.1em; border-left: 4px solid var(--gold-color); padding-left: 8px;">二、成語的來源分類</h3>
+                <ul style="padding-left: 20px; margin-bottom: 15px;">
+                    <li style="margin-bottom: 6px;"><b>神話傳說：</b> 源自古代先民的神話，如「夸父追日」、「精衛填海」。</li>
+                    <li style="margin-bottom: 6px;"><b>寓言故事：</b> 蘊含哲理的短篇故事，如「守株待兔」、「拔苗助長」。</li>
+                    <li style="margin-bottom: 6px;"><b>歷史典故：</b> 真實歷史事件的縮影，如「破釜沉舟」、「四面楚歌」。</li>
+                    <li><b>古典文學：</b> 摘錄自歷代詩詞文章，如「世外桃源」、「老驥伏櫪」。</li>
+                </ul>
+
+                <h3 style="color: var(--vermilion); font-size: 1.1em; border-left: 4px solid var(--gold-color); padding-left: 8px;">三、成語的語法結構</h3>
+                <ul style="padding-left: 20px;">
+                    <li style="margin-bottom: 6px;"><b>並列結構：</b> 前後兩部分地位平等，如「千辛萬苦」、「風和日麗」。</li>
+                    <li style="margin-bottom: 6px;"><b>主謂結構：</b> 前者為主詞，後者為動作或狀態，如「杞人憂天」、「胸有成竹」。</li>
+                    <li style="margin-bottom: 6px;"><b>動賓結構：</b> 前者為動詞，後者為受詞，如「包羅萬象」、「大顯身手」。</li>
+                    <li><b>偏正結構：</b> 前者修飾限制後者，如「世外桃源」、「一丘之貉」。</li>
+                </ul>
+            </div>
+            <button class="btn-download" style="margin-top:10px; background: var(--vermilion);" onclick="closeIdiomInfo()">收起卷軸</button>
+        </div>
+    </div>
+
+<script>
+    const gemColors = [
+        "var(--jade-green)",     
+        "var(--amber-yellow)",   
+        "var(--lapis-blue)",     
+        "var(--vermilion)",      
+        "var(--amethyst-purple)" 
+    ];
+
+    // 50個成語題庫
+    const allIdioms = [
+        { id: 1, name: "畫龍點睛", chars: ["畫","龍","點","睛"], desc: "比喻在寫作、說話或藝術創作的關鍵處點明要旨，使內容神采飛揚。" },
+        { id: 2, name: "如魚得水", chars: ["如","魚","得","水"], desc: "如同魚兒得到了水一般。比喻獲得了投合的夥伴或是找到了極其適合自己發展的環境。" },
+        { id: 3, name: "守株待兔", chars: ["守","株","待","兔"], desc: "比喻不知變通地拘泥守成，也嘲諷心存僥倖、妄想不勞而獲者。" },
+        { id: 4, name: "對牛彈琴", chars: ["對","牛","彈","琴"], desc: "比喻對不講道理或不懂欣賞的人講道理或講高深的學問，徒勞無功。" },
+        { id: 5, name: "一馬當先", chars: ["一","馬","當","先"], desc: "形容處於領先或帶頭地位，也形容工作積極、勇挑重擔的精神。" },
+        { id: 6, name: "一心一意", chars: ["一","心","一","意"], desc: "心思全都集中在一件事上，形容專心致志，毫無雜念。" },
+        { id: 7, name: "兩全其美", chars: ["兩","全","其","美"], desc: "指做一件事顧全到雙方，使兩方面都得到好處。" },
+        { id: 8, name: "三思而行", chars: ["三","思","而","行"], desc: "指經過反覆考慮，然後再去做。" },
+        { id: 9, name: "四海為家", chars: ["四","海","為","家"], desc: "原指帝王統治天下，後指什麼地方都可以當作自己的家。形容志在四方，到處都可以安身。" },
+        { id: 10, name: "五體投地", chars: ["五","體","投","地"], desc: "兩手、兩膝和頭一起著地。比喻佩服到了極點。" },
+        { id: 11, name: "六神無主", chars: ["六","神","無","主"], desc: "形容驚慌著急，沒了主意，不知如何才好。" },
+        { id: 12, name: "七步成詩", chars: ["七","步","成","詩"], desc: "形容才思敏捷，能夠迅速寫出詩文。" },
+        { id: 13, name: "八仙過海", chars: ["八","仙","過","海"], desc: "比喻各自有一套辦法，或各自施展本領，互相競賽。" },
+        { id: 14, name: "九牛一毛", chars: ["九","牛","一","毛"], desc: "九條牛身上的一根毛。比喻極大數量中極微小的一部分。" },
+        { id: 15, name: "十全十美", chars: ["十","全","十","美"], desc: "形容十分完美，毫無欠缺。" },
+        { id: 16, name: "百發百中", chars: ["百","發","百","中"], desc: "形容射箭或射擊技術高超，每次都能命中。也比喻料事如神。" },
+        { id: 17, name: "千鈞一髮", chars: ["千","鈞","一","髮"], desc: "千鈞重物用一根頭髮繫著。比喻情況極為危急。" },
+        { id: 18, name: "破釜沉舟", chars: ["破","釜","沉","舟"], desc: "比喻下定必死的決心，不顧一切地戰鬥到底。" },
+        { id: 19, name: "望梅止渴", chars: ["望","梅","止","渴"], desc: "比喻用空想來安慰自己，或藉由美好的想像來達到鼓舞人心的作用。" },
+        { id: 20, name: "狐假虎威", chars: ["狐","假","虎","威"], desc: "比喻藉著他人的權勢或地位來欺壓他人、作威作福。" },
+        { id: 21, name: "杯弓蛇影", chars: ["杯","弓","蛇","影"], desc: "將酒杯中弓的倒影誤為蛇，因此心生恐懼。形容沒將事情弄清楚就暗自驚慌害怕。" },
+        { id: 22, name: "亡羊補牢", chars: ["亡","羊","補","牢"], desc: "比喻出了問題以後想辦法補救，可以防止繼續受損失。" },
+        { id: 23, name: "盲人摸象", chars: ["盲","人","摸","象"], desc: "比喻對事物只憑片面的了解或局部的經驗，就亂加猜測，想做出全面的判斷。" },
+        { id: 24, name: "掩耳盜鈴", chars: ["掩","耳","盜","鈴"], desc: "比喻自己欺騙自己，明明掩蓋不住的事情偏要想法子掩蓋。" },
+        { id: 25, name: "刻舟求劍", chars: ["刻","舟","求","劍"], desc: "比喻不懂事物已發展變化而仍靜止地看問題。" },
+        { id: 26, name: "拔苗助長", chars: ["拔","苗","助","長"], desc: "比喻違反事物發展的客觀規律，急於求成，反而把事情弄糟。" },
+        { id: 27, name: "井底之蛙", chars: ["井","底","之","蛙"], desc: "比喻見識狹窄的人。" },
+        { id: 28, name: "濫竽充數", chars: ["濫","竽","充","數"], desc: "比喻沒有真才實學的人混在內行人之中，或以次充好。" },
+        { id: 29, name: "自相矛盾", chars: ["自","相","矛","盾"], desc: "比喻自己說話做事前後抵觸。" },
+        { id: 30, name: "杞人憂天", chars: ["杞","人","憂","天"], desc: "比喻不必要的或缺乏根據的憂慮和擔心。" },
+        { id: 31, name: "塞翁失馬", chars: ["塞","翁","失","馬"], desc: "比喻一時雖然受到損失，也許反而因此能得到好處。也指壞事在一定條件下可變為好事。" },
+        { id: 32, name: "退避三舍", chars: ["退","避","三","舍"], desc: "比喻退讓和迴避，避免衝突。" },
+        { id: 33, name: "紙上談兵", chars: ["紙","上","談","兵"], desc: "比喻空談理論，不能解決實際問題。" },
+        { id: 34, name: "指鹿為馬", chars: ["指","鹿","為","馬"], desc: "比喻故意顛倒黑白，混淆是非。" },
+        { id: 35, name: "草木皆兵", chars: ["草","木","皆","兵"], desc: "形容人在驚慌時疑神疑鬼。" },
+        { id: 36, name: "聞雞起舞", chars: ["聞","雞","起","舞"], desc: "比喻有志報國的人及時奮起。" },
+        { id: 37, name: "南轅北轍", chars: ["南","轅","北","轍"], desc: "比喻行動和目的正好相反。" },
+        { id: 38, name: "完璧歸趙", chars: ["完","璧","歸","趙"], desc: "比喻把物品完好地歸還給物品的主人。" },
+        { id: 39, name: "負荊請罪", chars: ["負","荊","請","罪"], desc: "表示向人認錯賠罪。" },
+        { id: 40, name: "臥薪嘗膽", chars: ["臥","薪","嘗","膽"], desc: "形容人刻苦自勵，發奮圖強。" },
+        { id: 41, name: "班門弄斧", chars: ["班","門","弄","斧"], desc: "比喻在行家面前賣弄本領，不自量力。" },
+        { id: 42, name: "邯鄲學步", chars: ["邯","鄲","學","步"], desc: "比喻模仿別人不到家，連自己原來的本領也忘掉了。" },
+        { id: 43, name: "東施效顰", chars: ["東","施","效","顰"], desc: "比喻盲目模仿，效果劣拙。" },
+        { id: 44, name: "如火如荼", chars: ["如","火","如","荼"], desc: "形容旺盛、熱烈或激烈。" },
+        { id: 45, name: "乘風破浪", chars: ["乘","風","破","浪"], desc: "比喻排除困難，奮勇前進。" },
+        { id: 46, name: "海闊天空", chars: ["海","闊","天","空"], desc: "形容大自然的廣闊，也比喻想像或說話毫無拘束，漫無邊際。" },
+        { id: 47, name: "金玉良言", chars: ["金","玉","良","言"], desc: "比喻非常寶貴的勸告或教誨。" },
+        { id: 48, name: "春暖花開", chars: ["春","暖","花","開"], desc: "春天氣候溫暖，百花盛開。形容美麗的景色。比喻有利於工作或學習的大好形勢。" },
+        { id: 49, name: "水落石出", chars: ["水","落","石","出"], desc: "比喻事情的真相完全顯露出來。" },
+        { id: 50, name: "順水推舟", chars: ["順","水","推","舟"], desc: "比喻順著某個趨勢或某種方便說話辦事。" }
+    ];
+
+    let unusedIdioms = [...allIdioms];
+    let activePool = []; 
+
+    const COLS = 8; 
+    const ROWS = 7; 
+    let CELL_SIZE = 40; 
+    let ORB_SIZE = 36;  
+
+    let board = [];
+    let domBoard = [];
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;             
+    let idiomsUnlockedCount = 0;  
+
+    let isDragging = false;
+    let isAnimating = false;
+    let isGameOver = false;       
+    let draggedOrbObj = null; 
+    let turnTimer = null;
+    let timeLeft = 100;       
+    
+    const TURN_TIME_MS = 8000;    
+    let timerInterval = null;
+
+    const GAME_TOTAL_TIME = 90;
+    let globalTimeLeft = GAME_TOTAL_TIME;
+    let globalTimerInterval = null;
+
+    let popupQueue = []; 
+    let currentPreviewUrl = null; // 處理圖片記憶體釋放
+
+    // ==========================================
+    // 🎵 Web Audio 音效產生器 🎵
+    // ==========================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playPluckSound(frequency, type = 'sine', duration = 0.3, volume = 0.3) {
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function playNoiseSound(duration = 0.1) {
+        try {
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1; 
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass'; filter.frequency.value = 1000;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime); 
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+            noise.start();
+        } catch(e) {}
+    }
+
+    function playMoveSound() { 
+        playNoiseSound(0.05);
+        playPluckSound(300 + (Math.random() * 100), 'triangle', 0.1, 0.1); 
+    }
+    
+    function playComboSound(comboCount) {
+        const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+        const freq = pentatonic[Math.min(comboCount - 1, pentatonic.length - 1)] || 440;
+        playPluckSound(freq, 'sine', 0.6, 0.4);
+        setTimeout(() => playPluckSound(freq * 1.5, 'sine', 0.4, 0.2), 30);
+        setTimeout(() => playPluckSound(freq * 2, 'triangle', 0.2, 0.1), 60);
+    }
+    
+    function playMagicSound() {
+        playPluckSound(600, 'sine', 0.4, 0.3);
+        setTimeout(() => playPluckSound(800, 'triangle', 0.5, 0.3), 100);
+    }
+    
+    function playEndBell() {
+        playPluckSound(110, 'square', 2.0, 0.5); 
+        playPluckSound(220, 'sine', 1.5, 0.4);
+        setTimeout(() => playPluckSound(165, 'sine', 2.0, 0.3), 150);
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(55, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.0);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 2.0);
+        } catch(e) {}
+    }
+
+    function playTickSound() {
+        playPluckSound(800, 'square', 0.05, 0.1);
+    }
+
+    // --- 遊戲邏輯與初始化 ---
+    function getNextIdiom() {
+        if (unusedIdioms.length === 0) unusedIdioms = [...allIdioms];
+        const idx = Math.floor(Math.random() * unusedIdioms.length);
+        return unusedIdioms.splice(idx, 1)[0];
+    }
+
+    function initActivePool() {
+        activePool = [];
+        for(let i=0; i<5; i++) {
+            activePool.push({ slotId: i, color: gemColors[i], idiom: getNextIdiom() });
+        }
+    }
+
+    function initSize() {
+        const wrapper = document.getElementById('game-board-wrapper');
+        const screenWidth = window.innerWidth;
+        CELL_SIZE = Math.min(Math.floor((screenWidth - 30) / COLS), 48); 
+        ORB_SIZE = Math.floor(CELL_SIZE * 0.85); 
+
+        const boardEl = document.getElementById('game-board');
+        boardEl.style.width = `${COLS * CELL_SIZE}px`;
+        boardEl.style.height = `${ROWS * CELL_SIZE}px`;
+    }
+
+    function getRandomOrb(x, y) {
+        const poolItem = activePool[Math.floor(Math.random() * activePool.length)];
+        const char = poolItem.idiom.chars[Math.floor(Math.random() * 4)];
+        return {
+            id: Math.random().toString(36).substr(2, 9),
+            poolSlot: poolItem.slotId, idiomId: poolItem.idiom.id,
+            char: char, color: poolItem.color, x: x, y: y
+        };
+    }
+
+    function createBoard() {
+        initActivePool();
+        initSize();
+        const boardEl = document.getElementById('game-board');
+        boardEl.innerHTML = '';
+        board = []; domBoard = [];
+
+        drawGridLines(boardEl);
+
+        for (let y = 0; y < ROWS; y++) {
+            let row = []; let domRow = [];
+            for (let x = 0; x < COLS; x++) {
+                let newOrb = getRandomOrb(x, y);
+                row.push(newOrb);
+                const orbEl = createOrbDOM(newOrb);
+                boardEl.appendChild(orbEl);
+                domRow.push(orbEl);
+            }
+            board.push(row); domBoard.push(domRow);
+        }
+    }
+
+    function drawGridLines(parent) {
+        for (let x = 0; x < COLS; x++) {
+            for (let y = 0; y < ROWS; y++) {
+                const line = document.createElement('div');
+                line.className = 'grid-line';
+                line.style.width = `${CELL_SIZE}px`; line.style.height = `${CELL_SIZE}px`;
+                line.style.left = `${x * CELL_SIZE}px`; line.style.top = `${y * CELL_SIZE}px`;
+                parent.appendChild(line);
+            }
+        }
+    }
+
+    function createOrbDOM(orbObj) {
+        const el = document.createElement('div');
+        el.className = 'orb';
+        el.style.width = `${ORB_SIZE}px`; el.style.height = `${ORB_SIZE}px`;
+        el.style.backgroundColor = orbObj.color;
+        el.innerText = orbObj.char;
+        el.style.fontSize = `${Math.max(14, Math.floor(ORB_SIZE * 0.55))}px`;
+        
+        const offset = (CELL_SIZE - ORB_SIZE) / 2;
+        el.style.left = `${orbObj.x * CELL_SIZE + offset}px`;
+        el.style.top = `${orbObj.y * CELL_SIZE + offset}px`;
+
+        el.addEventListener('mousedown', handleDragStart);
+        el.addEventListener('touchstart', handleDragStart, { passive: false });
+        return el;
+    }
+
+    // --- 計時與結算系統 ---
+    function startGlobalTimer() {
+        clearInterval(globalTimerInterval);
+        globalTimeLeft = GAME_TOTAL_TIME;
+        updateGlobalTimerBar();
+
+        globalTimerInterval = setInterval(() => {
+            if (isGameOver) { clearInterval(globalTimerInterval); return; }
+            globalTimeLeft--;
+            updateGlobalTimerBar();
+            
+            if (globalTimeLeft > 0 && globalTimeLeft <= 5) playTickSound();
+
+            if (globalTimeLeft <= 0) {
+                clearInterval(globalTimerInterval);
+                triggerGameOver();
+            }
+        }, 1000);
+    }
+
+    function updateGlobalTimerBar() {
+        document.getElementById('global-timer-display').innerText = globalTimeLeft;
+        const bar = document.getElementById('global-timer-bar');
+        const percentage = (globalTimeLeft / GAME_TOTAL_TIME) * 100;
+        bar.style.width = `${percentage}%`;
+        if (globalTimeLeft < 15) bar.style.background = 'linear-gradient(90deg, #7A1A10, #A8332A)';
+        else bar.style.background = 'linear-gradient(90deg, #A8332A, #E5A93C)';
+    }
+
+    function triggerGameOver() {
+        isGameOver = true;
+        stopTimer(); 
+        playEndBell(); 
+
+        if (isDragging) handleDragEnd();
+
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('final-combo').innerText = maxCombo;
+        document.getElementById('final-idioms').innerText = idiomsUnlockedCount;
+
+        document.getElementById('gameover-overlay').classList.add('active');
+    }
+
+    // 🏆 匯出畫卷圖檔功能 (html2canvas) - 記憶體優化版
+    function exportResult() {
+        const btn = document.getElementById('btn-export');
+        btn.innerText = '繪製中...'; btn.disabled = true;
+        playPluckSound(400, 'triangle', 0.2, 0.2);
+
+        const targetArea = document.getElementById('capture-target');
+        const buttonsArea = document.getElementById('gameover-buttons');
+        const watermark = document.getElementById('export-watermark');
+
+        buttonsArea.style.display = 'none'; watermark.style.display = 'block';
+
+        html2canvas(targetArea, {
+            backgroundColor: '#FAF4EB', 
+            scale: 2 
+        }).then(canvas => {
+            buttonsArea.style.display = 'flex'; watermark.style.display = 'none';
+            btn.innerText = '匯出畫卷'; btn.disabled = false;
+
+            canvas.toBlob(blob => {
+                if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+                currentPreviewUrl = URL.createObjectURL(blob);
+
+                document.getElementById('export-preview-img').src = currentPreviewUrl;
+                document.getElementById('image-preview-overlay').classList.add('active');
+                playPluckSound(600, 'sine', 0.3, 0.3);
+                
+                canvas.width = 0; canvas.height = 0; // 釋放記憶體
+            }, 'image/png');
+
+        }).catch(err => {
+            alert('匯出畫卷失敗，請稍後重試！');
+            buttonsArea.style.display = 'flex'; watermark.style.display = 'none';
+            btn.innerText = '匯出畫卷'; btn.disabled = false;
+        });
+    }
+    
+    window.downloadImageDirectly = function() {
+        if (!currentPreviewUrl) return;
+        playPluckSound(400, 'triangle', 0.2, 0.2);
+        const link = document.createElement('a');
+        link.download = '成語轉珠戰績.png';
+        link.href = currentPreviewUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    window.closeImagePreview = function() {
+        playPluckSound(523, 'triangle', 0.2, 0.2);
+        document.getElementById('image-preview-overlay').classList.remove('active');
+        
+        setTimeout(() => {
+            document.getElementById('export-preview-img').src = '';
+            if (currentPreviewUrl) {
+                URL.revokeObjectURL(currentPreviewUrl);
+                currentPreviewUrl = null;
+            }
+        }, 300);
+    }
+
+    // --- 成語百科介面控制 ---
+    window.openIdiomInfo = function() {
+        playPluckSound(523, 'triangle', 0.2, 0.2);
+        document.getElementById('idiom-info-overlay').classList.add('active');
+    }
+
+    window.closeIdiomInfo = function() {
+        playPluckSound(400, 'triangle', 0.2, 0.2);
+        document.getElementById('idiom-info-overlay').classList.remove('active');
+    }
+
+    window.restartGame = function() {
+        playPluckSound(523, 'triangle', 0.2, 0.2);
+        document.getElementById('gameover-overlay').classList.remove('active');
+        document.getElementById('image-preview-overlay').classList.remove('active'); 
+
+        document.getElementById('export-preview-img').src = '';
+        if (currentPreviewUrl) {
+            URL.revokeObjectURL(currentPreviewUrl);
+            currentPreviewUrl = null;
+        }
+
+        score = 0; combo = 0; maxCombo = 0; idiomsUnlockedCount = 0; isGameOver = false;
+        unusedIdioms = [...allIdioms]; popupQueue = [];
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('combo-display').innerText = combo;
+
+        createBoard(); startGlobalTimer();
+    }
+
+    // --- 轉珠拖曳邏輯 ---
+    const boardEl = document.getElementById('game-board');
+
+    function handleDragStart(e) {
+        if (isAnimating || isDragging || isGameOver) return;
+        e.preventDefault();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playPluckSound(400, 'triangle', 0.1, 0.1);
+
+        isDragging = true;
+        const touch = e.touches ? e.touches[0] : e;
+        const rect = boardEl.getBoundingClientRect();
+        const gridX = Math.floor((touch.clientX - rect.left) / CELL_SIZE);
+        const gridY = Math.floor((touch.clientY - rect.top) / CELL_SIZE);
+
+        if (gridX < 0 || gridX >= COLS || gridY < 0 || gridY >= ROWS) { isDragging = false; return; }
+
+        draggedOrbObj = { x: gridX, y: gridY, el: domBoard[gridY][gridX] };
+        draggedOrbObj.el.classList.add('dragging');
+        
+        startTimer();
+
+        document.addEventListener('mousemove', handleDragMove);
+        document.addEventListener('touchmove', handleDragMove, { passive: false });
+        document.addEventListener('mouseup', handleDragEnd);
+        document.addEventListener('touchend', handleDragEnd);
+    }
+
+    function handleDragMove(e) {
+        if (!isDragging || !draggedOrbObj || isGameOver) return;
+        e.preventDefault();
+        const touch = e.touches ? e.touches[0] : e;
+        const rect = boardEl.getBoundingClientRect();
+        
+        let rawX = touch.clientX - rect.left - (ORB_SIZE/2);
+        let rawY = touch.clientY - rect.top - (ORB_SIZE/2);
+        rawX = Math.max(-ORB_SIZE/3, Math.min(COLS * CELL_SIZE - ORB_SIZE * 0.7, rawX));
+        rawY = Math.max(-ORB_SIZE/3, Math.min(ROWS * CELL_SIZE - ORB_SIZE * 0.7, rawY));
+
+        draggedOrbObj.el.style.left = `${rawX}px`;
+        draggedOrbObj.el.style.top = `${rawY}px`;
+
+        const hoverX = Math.floor((touch.clientX - rect.left) / CELL_SIZE);
+        const hoverY = Math.floor((touch.clientY - rect.top) / CELL_SIZE);
+
+        if (hoverX < 0 || hoverX >= COLS || hoverY < 0 || hoverY >= ROWS) return;
+
+        if (hoverX !== draggedOrbObj.x || hoverY !== draggedOrbObj.y) {
+            playMoveSound(); 
+            swapOrbs(draggedOrbObj.x, draggedOrbObj.y, hoverX, hoverY);
+            draggedOrbObj.x = hoverX; draggedOrbObj.y = hoverY;
+        }
+    }
+
+    function swapOrbs(x1, y1, x2, y2) {
+        const tempObj = board[y1][x1]; board[y1][x1] = board[y2][x2]; board[y2][x2] = tempObj;
+        board[y1][x1].x = x1; board[y1][x1].y = y1;
+        board[y2][x2].x = x2; board[y2][x2].y = y2;
+        const tempDom = domBoard[y1][x1]; domBoard[y1][x1] = domBoard[y2][x2]; domBoard[y2][x2] = tempDom;
+        const offset = (CELL_SIZE - ORB_SIZE) / 2;
+        domBoard[y1][x1].style.left = `${x1 * CELL_SIZE + offset}px`;
+        domBoard[y1][x1].style.top = `${y1 * CELL_SIZE + offset}px`;
+    }
+
+    function handleDragEnd(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        stopTimer();
+        playPluckSound(200, 'triangle', 0.1, 0.2);
+
+        if (draggedOrbObj) {
+            draggedOrbObj.el.classList.remove('dragging');
+            const offset = (CELL_SIZE - ORB_SIZE) / 2;
+            draggedOrbObj.el.style.left = `${draggedOrbObj.x * CELL_SIZE + offset}px`;
+            draggedOrbObj.el.style.top = `${draggedOrbObj.y * CELL_SIZE + offset}px`;
+            draggedOrbObj = null;
+        }
+
+        document.removeEventListener('mousemove', handleDragMove);
+        document.removeEventListener('touchmove', handleDragMove);
+        document.removeEventListener('mouseup', handleDragEnd);
+        document.removeEventListener('touchend', handleDragEnd);
+
+        combo = 0;
+        document.getElementById('combo-display').innerText = combo;
+        setTimeout(() => evaluateMatches(), 150);
+    }
+
+    let lastTick = 100;
+    function startTimer() {
+        timeLeft = 100; lastTick = 100; updateTimerBar();
+        const startTime = Date.now();
+        timerInterval = setInterval(() => {
+            const elapsed = Date.now() - startTime;
+            timeLeft = Math.max(0, 100 - (elapsed / TURN_TIME_MS) * 100);
+            updateTimerBar();
+            
+            if (timeLeft < 30 && lastTick - timeLeft > 5) {
+                playTickSound(); lastTick = timeLeft;
+            }
+
+            if (timeLeft <= 0) handleDragEnd();
+        }, 16);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+        timeLeft = 100; updateTimerBar();
+    }
+
+    function updateTimerBar() {
+        const bar = document.getElementById('timer-bar');
+        bar.style.width = `${timeLeft}%`;
+        if (timeLeft < 30) bar.style.background = 'linear-gradient(90deg, var(--vermilion), #FF8A80)';
+        else bar.style.background = 'linear-gradient(90deg, var(--jade-green), #81C784)';
+    }
+
+    async function evaluateMatches() {
+        isAnimating = true;
+        let matchedSet = new Set(); 
+        let matchedPoolSlotsThisTurn = new Set(); 
+        let visited = new Set();
+
+        for (let y = 0; y < ROWS; y++) {
+            for (let x = 0; x < COLS; x++) {
+                if (visited.has(`${x},${y}`) || !board[y][x]) continue;
+                let slotId = board[y][x].poolSlot;
+                let groupCoords = [];
+                let queue = [[x, y]];
+                visited.add(`${x},${y}`);
+
+                while (queue.length > 0) {
+                    let [cx, cy] = queue.shift();
+                    groupCoords.push(`${cx},${cy}`);
+                    const neighbors = [[cx-1,cy], [cx+1,cy], [cx,cy-1], [cx,cy+1]];
+                    for (let [nx, ny] of neighbors) {
+                        if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
+                            if (!visited.has(`${nx},${ny}`) && board[ny][nx] && board[ny][nx].poolSlot === slotId) {
+                                visited.add(`${nx},${ny}`); queue.push([nx, ny]);
+                            }
+                        }
+                    }
+                }
+                if (groupCoords.length >= 4) {
+                    groupCoords.forEach(pos => matchedSet.add(pos));
+                    matchedPoolSlotsThisTurn.add(slotId);
+                }
+            }
+        }
+
+        if (matchedSet.size > 0) {
+            combo++; maxCombo = Math.max(maxCombo, combo); 
+            document.getElementById('combo-display').innerText = combo;
+            score += matchedSet.size * 10 * combo; 
+            document.getElementById('score-display').innerText = score;
+
+            playComboSound(combo); 
+
+            matchedPoolSlotsThisTurn.forEach(slotId => {
+                const pItem = activePool.find(p => p.slotId === slotId);
+                if (!popupQueue.some(item => item.id === pItem.idiom.id)) popupQueue.push(pItem.idiom);
+            });
+
+            matchedSet.forEach(pos => {
+                const [x, y] = pos.split(',').map(Number);
+                domBoard[y][x].classList.add('matched'); board[y][x] = null; 
+            });
+
+            await sleep(250);
+
+            matchedSet.forEach(pos => {
+                const [x, y] = pos.split(',').map(Number);
+                if (domBoard[y][x] && domBoard[y][x].parentNode) domBoard[y][x].parentNode.removeChild(domBoard[y][x]);
+                domBoard[y][x] = null;
+            });
+
+            if (matchedPoolSlotsThisTurn.size > 0) {
+                replaceMatchedIdioms(matchedPoolSlotsThisTurn);
+                await sleep(400); 
+            }
+
+            await applyGravityAndFill();
+            setTimeout(() => evaluateMatches(), 250); 
+
+        } else {
+            isAnimating = false;
+            if (!isGameOver) checkPopupQueue();
+        }
+    }
+
+    function replaceMatchedIdioms(slotsSet) {
+        let hasTransformed = false;
+        slotsSet.forEach(slotId => {
+            const newIdiom = getNextIdiom();
+            const poolIndex = activePool.findIndex(p => p.slotId === slotId);
+            activePool[poolIndex].idiom = newIdiom;
+            for (let y = 0; y < ROWS; y++) {
+                for (let x = 0; x < COLS; x++) {
+                    if (board[y][x] && board[y][x].poolSlot === slotId) {
+                        hasTransformed = true;
+                        board[y][x].idiomId = newIdiom.id;
+                        board[y][x].char = newIdiom.chars[Math.floor(Math.random() * 4)];
+                        let el = domBoard[y][x];
+                        el.innerText = board[y][x].char;
+                        el.classList.remove('transform-flash');
+                        void el.offsetWidth; 
+                        el.classList.add('transform-flash');
+                    }
+                }
+            }
+        });
+        if(hasTransformed) playMagicSound();
+    }
+
+    async function applyGravityAndFill() {
+        const offset = (CELL_SIZE - ORB_SIZE) / 2;
+        let dropped = false;
+
+        for (let x = 0; x < COLS; x++) {
+            let emptySpaces = 0;
+            for (let y = ROWS - 1; y >= 0; y--) {
+                if (board[y][x] === null) emptySpaces++;
+                else if (emptySpaces > 0) {
+                    let newY = y + emptySpaces;
+                    board[newY][x] = board[y][x]; board[newY][x].y = newY; board[y][x] = null;
+                    domBoard[newY][x] = domBoard[y][x]; domBoard[y][x] = null;
+                    domBoard[newY][x].style.top = `${newY * CELL_SIZE + offset}px`;
+                    dropped = true;
+                }
+            }
+            for (let i = 0; i < emptySpaces; i++) {
+                let newOrb = getRandomOrb(x, i); board[i][x] = newOrb;
+                let el = createOrbDOM(newOrb);
+                el.style.top = `${(i - emptySpaces) * CELL_SIZE + offset}px`; 
+                boardEl.appendChild(el); domBoard[i][x] = el;
+                dropped = true;
+                setTimeout(() => { if(el) el.style.top = `${i * CELL_SIZE + offset}px`; }, 20);
+            }
+        }
+        if (dropped) setTimeout(() => playPluckSound(150, 'triangle', 0.1, 0.1), 200);
+        await sleep(250);
+    }
+
+    function checkPopupQueue() {
+        if (isGameOver) return; 
+        if (popupQueue.length > 0) {
+            const idiom = popupQueue.shift();
+            showIdiomModal(idiom);
+        }
+    }
+
+    // =========================================================================
+    // ⬇️ 圖床插入區開始 ⬇️
+    // =========================================================================
+    const customImages = {
+        "畫龍點睛": "https://i.postimg.cc/RZymk3HW/Artist-dabs-dragon-s-eye-202607141550.jpg", "如魚得水": "https://i.postimg.cc/Z53fxBj7/Boy-in-Hanfu-by-stream-202607141550.jpg", "守株待兔": "https://i.postimg.cc/JngJFKzK/Farmer-waiting-for-rabbit-illust-202607141550.jpg", "對牛彈琴": "https://i.postimg.cc/VkDrnWpg/Scholar-playing-Guqin-with-ox-202607141550.jpg", "一馬當先": "https://i.postimg.cc/vm4B9FWd/Young-general-riding-white-horse-202607141550.jpg",
+        "一心一意": "https://i.postimg.cc/D0nnxtbq/Ancient-scholar-reading-writing-202607141550.jpg", "兩全其美": "https://i.postimg.cc/3wYZjLkk/Cute-ancient-girl-boy-smiling-202607141550.jpg", "三思而行": "https://i.postimg.cc/hG2L4Bc6/Little-scholar-thinking-at-fork-202607141550.jpg", "四海為家": "https://i.postimg.cc/FsPNxCFf/Ancient-traveler-walking-through-202607141550.jpg", "五體投地": "https://i.postimg.cc/FKzfZJQr/Scholar-saluting-kind-teacher-202607141550.jpg",
+        "六神無主": "https://i.postimg.cc/25kdf6RM/Little-scholar-panicked-in-court-202607141550.jpg", "七步成詩": "https://i.postimg.cc/pdr9ZntV/Scholar-reciting-poetry-bamboo-f-202607141549.jpg", "八仙過海": "https://i.postimg.cc/Y9SfZhfH/Eight-deities-advancing-on-sea-202607141549.jpg", "九牛一毛": "https://i.postimg.cc/gjVrJV38/Yellow-cows-standing-on-grassland-202607141549.jpg", "十全十美": "https://i.postimg.cc/bwb69DLF/Boy-and-girl-in-garden-202607141549.jpg",
+        "百發百中": "https://i.postimg.cc/GmHrgP9q/Archer-hitting-bullseye-cheering-202607141549.jpg", "千鈞一髮": "https://i.postimg.cc/bvy0jJc3/Little-hero-on-cliff-edge-202607141549.jpg", "破釜沉舟": "https://i.postimg.cc/V6jzBYvZ/Ancient-general-leading-soldiers-202607141549.jpg", "望梅止渴": "https://i.postimg.cc/SR6js6cs/Traveler-walking-mountain-road-t-202607141549.jpg", "狐假虎威": "https://i.postimg.cc/Sx7L595L/Little-fox-walks-ahead-tiger-202607141549.jpg",
+        "杯弓蛇影": "https://i.postimg.cc/cCwt3yGw/Scholar-mistakes-tea-shadow-for-202607141549.jpg", "亡羊補牢": "https://i.postimg.cc/xdZXFT0j/Shepherd-repairing-sheep-pen-fence-202607141549.jpg", "盲人摸象": "https://i.postimg.cc/23NWk6vj/Four-blind-people-touching-elephant-202607141549.jpg", "掩耳盜鈴": "https://i.postimg.cc/j2ttMGJc/Ancient-thief-picking-golden-bell-202607141548.jpg", "刻舟求劍": "https://i.postimg.cc/PJyh92mz/Ancient-traveler-carving-boat-hull-202607141548.jpg",
+        "拔苗助長": "https://i.postimg.cc/JntZKSMR/Farmer-pulling-rice-seedlings-in-202607141548.jpg", "井底之蛙": "https://i.postimg.cc/QM8grtGJ/Little-frog-looking-up-well-202607141548.jpg", "濫竽充數": "https://i.postimg.cc/VvmmK3bn/Ancient-musicians-playing-Yu-ins-202607141548.jpg", "自相矛盾": "https://i.postimg.cc/YChkDNjQ/Anime-merchant-holding-spear-shield-202607141548.jpg", "杞人憂天": "https://i.postimg.cc/d0w9RWhQ/Commoners-looking-up-worryingly-202607141548.jpg",
+        "塞翁失馬": "https://i.postimg.cc/L5LgPKFs/Old-man-horse-village-sunset-202607141548.jpg", "退避三舍": "https://i.postimg.cc/HxQT4pjD/Ancient-general-signals-retreat-202607141548.jpg", "紙上談兵": "https://i.postimg.cc/TYT30WV6/Young-scholar-explaining-militar-202607141548.jpg", "指鹿為馬": "https://i.postimg.cc/Hs3shszT/Villain-pointing-at-deer-emperor-202607141548.jpg", "草木皆兵": "https://i.postimg.cc/WzgqZLcM/Q-version-soldiers-hiding-in-forest-202607141548.jpg",
+        "聞雞起舞": "https://i.postimg.cc/sxrDtMbZ/Young-swordsman-practices-sword-202607141547.jpg", "南轅北轍": "https://i.postimg.cc/NfGQmvtf/Ancient-traveler-in-carriage-poi-202607141547.jpg", "完璧歸趙": "https://i.postimg.cc/rwPyqnv2/Ancient-envoy-holding-jade-disc-202607141547.jpg", "負荊請罪": "https://i.postimg.cc/B6WqK8Sc/Ancient-general-apologizing-to-m-202607141547.jpg", "臥薪嘗膽": "https://i.postimg.cc/DZq7d2m2/Ancient-king-sleeping-on-firewood-202607141547.jpg",
+        "班門弄斧": "https://i.postimg.cc/WbVhyyPS/Young-carpenter-with-axe-Lu-202607141547.jpg", "邯鄲學步": "https://i.postimg.cc/13t5hh76/Traveler-imitating-walking-postu-202607141547.jpg", "東施效顰": "https://i.postimg.cc/L6m8DZzD/Chibi-girl-imitating-beauty-s-frown-202607141547.jpg", "如火如荼": "https://i.postimg.cc/nL2G3vmW/Crowd-participating-in-festive-a-202607141547.jpg", "乘風破浪": "https://i.postimg.cc/XNdrQbtb/Young-captain-sailing-wooden-boat-202607141547.jpg",
+        "海闊天空": "https://i.postimg.cc/Z53fxBjw/Boy-standing-on-cliff-overlookin-202607141547.jpg", "金玉良言": "https://i.postimg.cc/RFjnqC8j/Old-gentleman-telling-principles-202607141547.jpg", "春暖花開": "https://i.postimg.cc/44q1hsVx/Girl-strolling-in-spring-garden-202607141546.jpg", "水落石出": "https://i.postimg.cc/htxC1zMw/Children-by-clear-stream-202607141546.jpg", "順水推舟": "https://i.postimg.cc/VNtwmYq9/Boatman-pushing-boat-on-river-202607141546.jpg"
+    };
+
+    function getImageUrlForIdiom(idiomName) {
+        if (customImages[idiomName] && customImages[idiomName].trim() !== "") return customImages[idiomName];
+        return `https://picsum.photos/seed/${encodeURIComponent(idiomName)}/600/400`;
+    }
+    // =========================================================================
+    // ⬆️ 圖床插入區結束 ⬆️
+    // =========================================================================
+
+    function showIdiomModal(idiom) {
+        if (isGameOver) return; 
+        idiomsUnlockedCount++; 
+        playPluckSound(440, 'sine', 1.0, 0.4);
+        setTimeout(() => playPluckSound(659, 'sine', 0.8, 0.3), 100);
+
+        const imgUrl = getImageUrlForIdiom(idiom.name);
+        document.getElementById('modal-img').src = imgUrl;
+        document.getElementById('modal-title').innerText = idiom.name;
+        document.getElementById('modal-desc').innerText = idiom.desc;
+        document.getElementById('modal-overlay').classList.add('active');
+    }
+
+    window.closeModal = function() {
+        playPluckSound(523, 'triangle', 0.2, 0.2);
+        document.getElementById('modal-overlay').classList.remove('active');
+        setTimeout(() => { checkPopupQueue(); }, 300);
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    window.onload = () => { 
+        createBoard(); 
+        startGlobalTimer(); 
+        document.body.addEventListener('click', function initAudio() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            document.body.removeEventListener('click', initAudio);
+        });
+    };
+    
+    window.onresize = () => { 
+        if(!isAnimating && !isDragging && !isGameOver) createBoard(); 
+    };
+
+</script>
+</body>
+</html>
